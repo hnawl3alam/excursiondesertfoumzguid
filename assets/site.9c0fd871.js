@@ -34,6 +34,10 @@
       if (f.get("people")) lines.push(l.people + " : " + f.get("people"));
       if ((f.get("note") || "").trim()) lines.push(l.note + " : " + f.get("note").trim());
       lines.push("", l.end);
+      if (e.submitter && e.submitter.value === "mail") {
+        window.location.href = "mailto:" + form.dataset.mail + "?subject=" + encodeURIComponent(f.get("trip") || document.querySelector("h1").textContent) + "&body=" + encodeURIComponent(lines.join("\r\n"));
+        return;
+      }
       var url = "https://wa.me/" + form.dataset.wa + "?text=" + encodeURIComponent(lines.join("\n"));
       var w = window.open(url, "_blank", "noopener");
       if (!w) window.location.href = url;
