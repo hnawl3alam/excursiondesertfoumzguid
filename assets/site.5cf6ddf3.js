@@ -3,6 +3,7 @@
   "use strict";
   var hd = document.querySelector(".site-header"), hero = document.querySelector(".porte"), root = document.documentElement;
   if (hero) { var on = function () { var inside = scrollY < hero.offsetHeight - innerHeight * .5; hd.classList.toggle("solid", scrollY > hero.offsetHeight - innerHeight + 30); root.classList.toggle("in-hero", inside); }; addEventListener("scroll", on, { passive: true }); on(); }
+  document.querySelectorAll(".lang").forEach(function (d) { document.addEventListener("click", function (e) { if (d.open && !d.contains(e.target)) d.open = false; }); addEventListener("keydown", function (e) { if (e.key === "Escape") d.open = false; }); });
   var mn = document.querySelector(".menu"); if (mn) { addEventListener("keydown", function (e) { if (e.key === "Escape") mn.open = false; }); document.addEventListener("click", function (e) { if (mn.open && !mn.contains(e.target)) mn.open = false; }); }
 })();
 // Quick request form: composes a WhatsApp message from the fields and opens it.
@@ -10,12 +11,15 @@
 (function () {
   var L = {
     fr: { hello: "Bonjour,", trip: "Excursion", date: "Date souhaitée", people: "Voyageurs", note: "Message", flex: "dates flexibles", end: "Pouvez-vous me confirmer les disponibilités ?" },
-    en: { hello: "Hello,", trip: "Excursion", date: "Preferred date", people: "Travellers", note: "Message", flex: "flexible dates", end: "Could you confirm availability?" }
+    en: { hello: "Hello,", trip: "Excursion", date: "Preferred date", people: "Travellers", note: "Message", flex: "flexible dates", end: "Could you confirm availability?" },
+    es: { hello: "Hola:", trip: "Excursión", date: "Fecha deseada", people: "Viajeros", note: "Mensaje", flex: "fechas flexibles", end: "¿Podéis confirmarme la disponibilidad?" },
+    de: { hello: "Hallo,", trip: "Ausflug", date: "Wunschtermin", people: "Reisende", note: "Nachricht", flex: "flexible Daten", end: "Können Sie mir die Verfügbarkeit bestätigen?" },
+    it: { hello: "Buongiorno,", trip: "Escursione", date: "Data desiderata", people: "Viaggiatori", note: "Messaggio", flex: "date flessibili", end: "Potete confermarmi la disponibilità?" }
   };
   function fmt(d, lang) {
     if (!d) return "";
     var p = d.split("-");
-    return lang === "fr" ? p[2] + "/" + p[1] + "/" + p[0] : d;
+    return lang === "en" ? d : lang === "de" ? p[2] + "." + p[1] + "." + p[0] : p[2] + "/" + p[1] + "/" + p[0];
   }
   document.querySelectorAll("form.ask").forEach(function (form) {
     var dateInput = form.querySelector('input[type="date"]');
@@ -25,7 +29,7 @@
     }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var lang = form.dataset.lang === "en" ? "en" : "fr";
+      var lang = L[form.dataset.lang] ? form.dataset.lang : "fr";
       var l = L[lang];
       var f = new FormData(form);
       var lines = [l.hello, ""];
