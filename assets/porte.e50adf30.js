@@ -2,6 +2,7 @@
    Jebel Bani, across Lake Iriki, into the dunes of Erg Chigaga at sunset, then the night. The name stands behind the ridge.
    Without WebGL2, with a software renderer or with reduced motion, the dawn picture simply stays. */
 (function () {
+  var TOUCH = matchMedia("(pointer:coarse)").matches;
   "use strict";
   var sec = document.querySelector(".porte"); if (!sec) return;
   var stage = sec.querySelector(".stage"), cv = stage.querySelector("canvas"), caps = [].slice.call(sec.querySelectorAll(".cap")), bar = sec.querySelector(".route"), stops = [].slice.call(bar.children);
@@ -103,7 +104,7 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   }
   function size() {
-    var dpr = Math.min(devicePixelRatio || 1, 1.75) * scale, w = Math.round(stage.clientWidth * dpr), hh = Math.round(stage.clientHeight * dpr);
+    var dpr = Math.min(devicePixelRatio || 1, TOUCH ? 1.5 : 1.75) * scale, w = Math.round(stage.clientWidth * dpr), hh = Math.round(stage.clientHeight * dpr);
     if (cv.width === w && cv.height === hh) return; cv.width = w; cv.height = hh; gl.viewport(0, 0, w, hh); drawName();
   }
   function frame(now) {
@@ -126,12 +127,12 @@
   }
   function start() {
     if (start.did) return; start.did = true;
-    gl = cv.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: "high-performance" }); if (!gl) { sec.classList.add("flat"); return; }
+    gl = cv.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: !TOUCH, powerPreference: "high-performance" }); if (!gl) { sec.classList.add("flat"); return; }
     var dbg = gl.getExtension("WEBGL_debug_renderer_info"); if (dbg && /swiftshader|llvmpipe|software/i.test(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) && !q.has("force")) { sec.classList.add("flat"); return; }
     var par = gl.getExtension("KHR_parallel_shader_compile"); p = gl.createProgram();
     [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(function (s) { var h = gl.createShader(s[0]); gl.shaderSource(h, s[1]); gl.compileShader(h); gl.attachShader(p, h); p["e" + s[0]] = h; });
     gl.linkProgram(p);
-    var big = Math.max(innerWidth, innerHeight * 1.5) * Math.min(devicePixelRatio || 1, 1.75) > 1500 ? "l" : "m";
+    var big = Math.max(innerWidth, innerHeight * 1.5) * Math.min(devicePixelRatio || 1, TOUCH ? 1.5 : 1.75) > 1500 ? "l" : "m";
     Promise.all([Promise.all(D.src.map(function (s) { return img(s.replace("{s}", big)); })), document.fonts ? document.fonts.load('800 60px "Sofia XC"', "Foum Zguid") : 0, new Promise(function (ok) { (function w() { if (par && !gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR)) return setTimeout(w, 40); ok(); })(); })]).then(function (r) {
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getShaderInfoLog(p["e" + gl.FRAGMENT_SHADER]) || gl.getProgramInfoLog(p));
       gl.useProgram(p); var k = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (var i = 0; i < k; i++) { var a = gl.getActiveUniform(p, i).name; U[a] = gl.getUniformLocation(p, a); }
@@ -148,7 +149,7 @@
   }
   new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !seen && live) { seen = true; last = 0; requestAnimationFrame(tick); } seen = v; }).observe(stage);
   document.addEventListener("visibilitychange", function () { if (!document.hidden && seen && live) { last = 0; requestAnimationFrame(tick); } });
-  addEventListener("resize", function () { if (live) cv.width = 0; });
+  addEventListener("resize", function () { if (live) { size(); if (!seen) return; drawn = 0; } });   // size() only reallocates when the stage itself changed size
   if (matchMedia("(hover:hover)").matches) addEventListener("pointermove", function (e) { ptrW = (e.clientX / innerWidth - .5) * 2; }, { passive: true });
   ["scroll", "pointerdown", "pointermove", "touchstart", "keydown"].forEach(function (k) { addEventListener(k, start, { passive: true, once: true }); });
 })();

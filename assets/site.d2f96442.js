@@ -39,8 +39,7 @@
         return;
       }
       var url = "https://wa.me/" + form.dataset.wa + "?text=" + encodeURIComponent(lines.join("\n"));
-      var w = window.open(url, "_blank", "noopener");
-      if (!w) window.location.href = url;
+      if (matchMedia("(pointer:coarse)").matches) { window.location.href = url; } else { var w = window.open(url, "_blank"); if (w) w.opener = null; else window.location.href = url; }
     });
   });
 })();
@@ -70,3 +69,6 @@
 /* home: the five roads draw themselves once, when they come into view */
 (function(){var r=document.querySelector(".roads");if(!r||!("IntersectionObserver" in window))return;r.classList.add("wait");
 var o=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){r.classList.remove("wait");o.disconnect()}})},{rootMargin:"0px 0px -35% 0px"});o.observe(r.querySelector(".road"))})();
+
+/* phones: WhatsApp links open in the same tab, so iOS and Android hand them to the app at the first tap (a new tab stops on the wa.me page) */
+(function(){if(!matchMedia("(pointer:coarse)").matches)return;var f=function(){document.querySelectorAll('a[href*="wa.me/"],a[href*="api.whatsapp.com/"]').forEach(function(a){a.removeAttribute("target")})};document.readyState=="loading"?document.addEventListener("DOMContentLoaded",f):f()})();

@@ -180,3 +180,6 @@ table{width:100%;border-collapse:collapse;margin:1.4em 0;font-size:17px;line-hei
 @media (max-width:370px){.fares:has(>:nth-child(3)) .fare{padding:12px 8px}.fares:has(>:nth-child(3)) .fare em{font-size:22px}}
 
 .ask .ask-mail{background:transparent;border:2px solid currentColor;color:inherit;border-radius:var(--r);font:700 17px/1.15 var(--bd);padding:.85em 1.35em;cursor:pointer;transition:background .2s}.ask .ask-mail:hover{background:rgba(120,140,130,.18)}.footer-mail{display:inline-block;margin-top:14px;padding:6px 0;color:#fff;text-decoration:underline;text-underline-offset:.3em;text-decoration-color:var(--sun);overflow-wrap:anywhere}.footer-about .footer-direct{margin-right:100%;white-space:nowrap}
+
+/* phone: the footer WhatsApp button keeps its own width (inline-flex + nowrap stretched the layout viewport to 661px on iOS/Android) */
+.footer-about .footer-direct{display:flex;width:fit-content;max-width:100%}
